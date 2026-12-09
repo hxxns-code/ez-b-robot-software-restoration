@@ -1,0 +1,27 @@
+# Exclude client-proprietary and sensitive files from any future VCS.
+# The portfolio folder already omits these; this file is a safety net.
+
+# Client's robot projects (proprietary) and any derived copies
+*.EZB
+*.ezb
+*.ezb.tmp
+
+# Scanned source manual (copyrighted)
+*.pdf
+
+# Executables / malware / shortcuts (never publish)
+*.exe
+*.dll
+*.scr
+*.com
+*.lnk
+
+# Logs (contain account/network identifiers)
+logs/
+*.log
+
+# Generated test output
+tests/results-*.json
+tests/test-results.json
+__pycache__/
+*.pyc
