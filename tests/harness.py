@@ -21,6 +21,10 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# run_tests.py sets this to a private per-run temp directory so that two
+# concurrent runners cannot overwrite or delete each other's result files.
+# Direct invocation of a suite keeps writing to the script directory.
+RESULTS_DIR = os.environ.get('HEXE_RESULTS_DIR') or HERE
 
 
 class Recorder:
@@ -72,9 +76,12 @@ class Recorder:
             'pass_rate': round(rate, 1),
             'results': self.results,
         }
-        out = os.path.join(HERE, 'results-%s.json' % self.suite)
-        with open(out, 'w', encoding='utf-8') as fh:
+        out = os.path.join(RESULTS_DIR, 'results-%s.json' % self.suite)
+        # Write-then-rename so a concurrent reader never sees a partial file.
+        tmp = '%s.%d.tmp' % (out, os.getpid())
+        with open(tmp, 'w', encoding='utf-8') as fh:
             json.dump(payload, fh, indent=2, ensure_ascii=False)
+        os.replace(tmp, out)
         print('  -- %s: %d passed, %d failed, %d skipped '
               '(%d tests, %.1f%% pass rate)'
               % (self.suite, passed, failed, skipped, total, rate))

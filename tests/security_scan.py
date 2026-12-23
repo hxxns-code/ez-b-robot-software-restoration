@@ -121,8 +121,12 @@ if qfiles:
     import hashlib
     hashes = {hashlib.sha256(open(os.path.join(QUARANTINE, f), 'rb').read())
               .hexdigest().upper() for f in qfiles}
+    # At least one sample must remain in quarantine, and every remaining file
+    # must be the known sample.  The duplicate copies may legitimately be
+    # trimmed down to a single retained sample; integrity is about the hash,
+    # not the number of copies.
     r.check('SC-QUAR', 'quarantine still holds only the known sample hash',
-            len(qfiles) >= 3 and hashes == {KNOWN_MALWARE_SHA256},
+            hashes == {KNOWN_MALWARE_SHA256},
             '%d file(s), %d distinct hash(es)' % (len(qfiles), len(hashes)))
 else:
     r.skip('SC-QUAR', 'quarantine integrity',

@@ -24,7 +24,7 @@ py demo_standalone.py      # runs synthetic robot-logic through the interpreter
 | `security_scan.py` | Content/filesystem/persistence security scan. **Requires the project tree.** |
 | `simulate_sensors.py` | Sensor-script simulation (thresholds, cooldown, busy-loop). **Requires the `.EZB` files.** |
 | `simulate_connection.py` | Connection/watchdog simulation (fallback, blocking, no-overlap). **Requires the `.EZB` files.** |
-| `run_tests.py` | Runner that aggregates the suites into `test-results.json`. |
+| `run_tests.py` | Runner that aggregates the suites into `test-results.json`. Concurrent-safe: each run collects results in its own temp directory and publishes atomically. |
 
 ## Running the full suite (against the private project)
 

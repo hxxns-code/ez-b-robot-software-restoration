@@ -34,6 +34,11 @@ cd tests
 py run_tests.py        # exit 0 = all suites pass
 ```
 
+The runner is safe to invoke concurrently: each run aggregates its suites in a
+private temporary directory and publishes `results-*.json` / `test-results.json`
+with atomic replaces, so parallel runs cannot delete or half-read each other's
+output.
+
 ## 3. The custom interpreter (`ezscript_sim.py`)
 
 A self-contained (stdlib-only) EZScript interpreter built for the project:
