@@ -10,7 +10,7 @@ without your explicit approval.**
 | | |
 |---|---|
 | **Name** | `ez-b-robot-software-restoration` |
-| **Description** | "Reverse-engineering, restoration, and offline testing of a Synthiam ARC / EZ-B v4 animatronic robot, including a custom EZScript interpreter and 98-test suite." |
+| **Description** | "Reverse-engineering, restoration, and testing of a Synthiam ARC / EZ-B v4 animatronic robot, including a custom EZScript interpreter, 98-test offline suite, and an emulator-backed SIL harness." |
 | **Topics** | `robotics`, `reverse-engineering`, `testing`, `simulation`, `security`, `embedded`, `arc`, `ez-b` |
 | **License** | MIT (for *your* code — see the note in §5) |
 
@@ -24,6 +24,7 @@ Alternatives: `arc-robot-restoration`, `ezscript-interpreter`, or
 | `README.md`, `PORTFOLIO.md`, `GITHUB-PUBLISH-GUIDE.md` | ✅ | redacted |
 | `docs/*.md` | ✅ | redacted |
 | `tests/*.py` + `tests/README.md` | ✅ | your original code, no PII |
+| `simulation/*.py`, `simulation/scenarios/*.yaml`, `simulation/README.md` | ✅ | original harness code/scenarios; requires the private `.EZB` files to run; README is redacted |
 | `scripts/Find-EZB.ps1`, `find-robot-ip.cmd`, `setup-german.ps1` | ✅ | no PII |
 
 ## 3. What must NOT be published
@@ -37,6 +38,7 @@ Alternatives: `arc-robot-restoration`, `ezscript-interpreter`, or
 | Any `.exe` / malware samples | never (they are quarantined locally, outside this folder) |
 | Screenshots (`camera-ezb-auto.png`, `emulator-window3.png`) | review before including — may contain window/device names |
 | `Start EZ-B Emulator.lnk` | points at a local install path |
+| `simulation/reports/` (and any emulator logs) | raw emulator logs contain local network addresses, temporary paths and project hashes; publish the summary in `docs/TESTING-AND-VALIDATION.md` instead |
 
 **Rule of thumb:** publish only your *original work* (code + redacted writing).
 The client's robot project and any identifier-bearing artifacts stay private.
@@ -68,9 +70,9 @@ Then add the topics/license in the GitHub web UI.
 
 ## 6. Pre-push checklist
 
-- [ ] No `.EZB`, `.pdf`, `.exe`, `.lnk`, `.png`, or `logs\` files are staged.
+- [ ] No `.EZB`, `.pdf`, `.exe`, `.lnk`, `.png`, `logs\`, or `simulation/reports\` files are staged.
 - [ ] `git grep -n` for the account email, the Wi-Fi SSID, the machine
   hostname, and the home LAN subnet (see the private `HANDOFF.md` §5 for the
-  exact values) returns nothing.
-- [ ] `git grep -n "@" docs README.md PORTFOLIO.md` shows no email address.
+  exact values) returns nothing in tracked files (including `simulation/`).
+- [ ] `git grep -n "@" docs README.md PORTFOLIO.md simulation/` shows no email address.
 - [ ] You have read the final diff before `git push`.

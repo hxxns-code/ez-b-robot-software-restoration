@@ -97,3 +97,26 @@ Every claim was labelled by how it was proven, so "verified" is never overstated
 
 This taxonomy is preserved throughout `../docs/TESTING-AND-VALIDATION.md` and was
 a deliberate guard against overstating what was accomplished without hardware.
+
+## 6. Phase 5 - Emulator concurrency and runtime testing
+
+After the restoration, I built a software-in-the-loop harness (`../simulation/`)
+that runs the unmodified project in real ARC against the official EZ-B Emulator
+on temporary copies and checks the emulator's own command log. It added
+runtime-tier evidence the offline interpreter cannot provide:
+
+- **Confirmed:** `ScriptStartWait` blocks until the target script finishes,
+  `ScriptStart` on a running script neither duplicates nor restarts it, and the
+  Disconnect-button path reconnects through the watchdog with one loop instance
+  each.
+- **Found an ARC-side limitation (O-07):** when two scripts call `Say()` at
+  almost the same moment, the later call finishes and the earlier one can stall
+  indefinitely; the emulator log shows it only as missing output commands. This
+  was reproduced intermittently and confirmed with marker scripts in temporary
+  copies, not by changing the project.
+- **Confirmed software limits:** the emulator camera server accepts ARC's camera
+  TCP connection but no snapshot JPEG is saved (O-01), and only the v4 firmware
+  profiles carry the full Soundboard audio path in the firmware probe.
+- **Honest reporting:** failed first runs caused by harness/check bugs and one
+  unexplained extra-audio run (SIM-018) were kept and documented rather than
+  discarded; emulator-tier results are never presented as hardware evidence.

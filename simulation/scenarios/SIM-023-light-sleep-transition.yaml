@@ -1,0 +1,41 @@
+id: SIM-023
+name: Light script Sleep(100000) and light-to-dark transition
+description: >
+  Sets the shared fake ADC to 150 (the light script's >1 branch: Say, eyes
+  off, Sleep(100000)) for 85 s, then to 4095 (>140 dark branch: eyes on). The
+  light script should wake from its 100 s sleep about 100 s after the first
+  branch and switch the eyes on; the motion branch also fires when 4095 is set
+  at +85 s, but its Say() is long finished by the time the light script wakes.
+  Checks the eyes-off commands, no further eye commands during the sleep, the
+  eyes-on commands around +100 s, and connection at the end. The emulator has
+  one shared ADC, so the two sensor scripts cannot be triggered separately.
+project: ../../daily-use/Hexe - Daily Use.EZB
+adc:
+  light_level: 150
+  dark_and_motion: 4095
+  idle: 0
+steps:
+  - {wait: 5}
+  - {adc: light_level, label: light}
+  - {wait: 85}
+  - {adc: dark_and_motion, label: dark}
+  - {wait: 40}
+expect:
+  - name: light branch switches the eyes off
+    after: light
+    within: 12
+    all_of: ["Set Digital Port D8 Off", "Set Digital Port D9 Off"]
+  - name: light script stays in its 100 s sleep without eye commands
+    after: light
+    from: 12
+    within: 76
+    requires_anywhere: ["Set Digital Port D8 Off", "Set Digital Port D9 Off"]
+    none_of: ["Set Digital Port D8 Off", "Set Digital Port D8 On", "Set Digital Port D9 Off", "Set Digital Port D9 On"]
+  - name: after the 100 s sleep the dark branch switches the eyes on
+    after: light
+    from: 92
+    within: 20
+    requires_anywhere: ["Set Digital Port D8 Off", "Set Digital Port D9 Off"]
+    all_of: ["Set Digital Port D8 On", "Set Digital Port D9 On"]
+  - name: connection is up at the end
+    at_end: connection_established

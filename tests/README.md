@@ -50,5 +50,16 @@ target inline (blocking), `GetStatus` returns a running-state mock, and each
 `ConnectN` burns a ~3 s timeout. This models the *blocking* property (no
 overlap) but not ARC's real thread/instance lifecycle.
 
-Results are **simulations** — logic checks, never a substitute for physical or
+Results are **simulations** - logic checks, never a substitute for physical or
 emulator testing.
+
+## Emulator-backed SIL harness (separate from this offline suite)
+
+The `simulation/` folder contains the software-in-the-loop harness that drives
+the real ARC and Synthiam EZ-B Emulator on a temporary copy of the private
+project (8 scenarios / 36 checks, plus firmware-profile and project-variant
+probes). It is **not** part of `run_tests.py` and needs ARC, the emulator, the
+private `.EZB` copies and a desktop Windows session to run. Results and known
+limitations (O-07 overlapping `Say()`, O-01 snapshot save, the one unexplained
+SIM-018 extra-clip run) are summarised in `../docs/TESTING-AND-VALIDATION.md`
+and `../simulation/README.md`. Raw reports are excluded from this repository.

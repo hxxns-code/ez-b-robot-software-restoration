@@ -1,0 +1,41 @@
+id: SIM-018
+name: Witch voice (motion-triggered speech audio)
+description: >
+  Sets the emulator's shared fake ADC to 4095 so the motion script enters its
+  >140 branch. The branch calls Say("Bewegung erkannt") in ARC on the PC (not
+  visible in the emulator log) and starts the Animation loop, whose Auto
+  Position actions play the project's Soundboard v4 tracks; those speech clips
+  are streamed to the EZ-B and shown by the emulator's Audio commands. The
+  shared ADC also triggers the light script (known limitation O-07), so this
+  scenario checks the voice/audio path, not the eyes. It does not test what a
+  physical speaker sounds like, and the chosen Auto Position action is random.
+  The emulator log shows the audio commands only; it does not play or record
+  sound, and ARC's Say() calls never appear in it. The "audio playback has
+  stopped afterwards" check is intermittent: it failed in 1 of 4 kept runs
+  because extra sound-only clips kept streaming (see README, SIM-018 notes).
+project: ../../daily-use/Hexe - Daily Use.EZB
+adc:
+  dark_and_motion: 4095
+  idle: 0
+steps:
+  - {wait: 5}
+  - {adc: dark_and_motion, label: inject}
+  - {wait: 20}
+  - {adc: idle, label: release}
+  - {wait: 40}
+expect:
+  - name: motion branch starts an animation action
+    after: inject
+    within: 15
+    any_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 ="]
+  - name: witch voice clip is streamed to the emulator
+    after: inject
+    within: 15
+    all_of: ["Audio Init/Stop", "Audio Stream Cmd", "Audio Load", "Reading 256 bytes", "Audio Play"]
+  - name: audio playback has stopped afterwards
+    after: release
+    from: 30
+    within: 15
+    none_of: ["Audio Init/Stop", "Audio Stream Cmd", "Audio Play"]
+  - name: connection is up at the end
+    at_end: connection_established

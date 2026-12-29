@@ -1,0 +1,42 @@
+id: SIM-006
+name: Motion and darkness at the same time
+description: >
+  The emulator's Fake ADC field applies to every channel, so setting it to 4095
+  makes the motion script and the light script pass their >140 threshold
+  together. Checks that the motion branch runs, that the dark branch switches
+  the eyes on (expected, but blocked on 2026-12-28 by known limitation O-07:
+  the two scripts' Say() calls overlap and the light script stalls), that the
+  eyes stay on while it is dark, and that the animation ends. Eyes-stay-on is
+  only evaluated if the eyes actually switched on.
+project: ../../daily-use/Hexe - Daily Use.EZB
+adc:
+  dark_and_motion: 4095
+  idle: 0
+steps:
+  - {wait: 5}
+  - {adc: dark_and_motion, label: inject}
+  - {wait: 20}
+  - {adc: idle, label: release}
+  - {wait: 70}
+expect:
+  - name: dark branch switches the eyes on
+    after: inject
+    within: 12
+    all_of: ["Set Digital Port D8 On", "Set Digital Port D9 On"]
+    known_limitation: O-07
+  - name: motion branch starts an animation action
+    after: inject
+    within: 15
+    any_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 ="]
+  - name: eyes stay on while it is dark
+    after: inject
+    within: 90
+    requires: ["Set Digital Port D8 On", "Set Digital Port D9 On"]
+    none_of: ["Set Digital Port D8 Off", "Set Digital Port D9 Off"]
+  - name: animation has stopped 45 s after the trigger ends
+    after: release
+    from: 45
+    within: 20
+    none_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 ="]
+  - name: connection is up at the end
+    at_end: connection_established

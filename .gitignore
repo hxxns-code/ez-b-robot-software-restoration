@@ -25,3 +25,7 @@ tests/results-*.json
 tests/test-results.json
 __pycache__/
 *.pyc
+
+# Private simulation reports/logs (contain local network addresses and temp paths)
+simulation/reports/
+simulation/**/reports/

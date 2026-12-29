@@ -1,0 +1,42 @@
+id: SIM-020
+name: Camera server running (camera binding and snapshot)
+description: >
+  Starts the emulator's Video-tab camera server (TCP port 24) before ARC
+  connects and injects the shared fake ADC 4095 for 20 s. Checks that the
+  motion branch runs, that the Camera skill's CameraStart opens a TCP
+  connection to the camera server (Video-tab log), that a snapshot JPEG appears
+  in fixed\CameraSnapshots, and that the connection is up at the end. The
+  emulator has no real camera and no image content is judged. The expected
+  snapshot failure is tracked as open issue O-01 (H-06).
+project: ../../daily-use/Hexe - Daily Use.EZB
+emulator:
+  camera_server: true
+adc:
+  dark_and_motion: 4095
+  idle: 0
+steps:
+  - {wait: 5}
+  - {adc: dark_and_motion, label: inject}
+  - {wait: 20}
+  - {adc: idle, label: release}
+  - {wait: 40}
+expect:
+  - name: motion branch starts an animation action
+    after: inject
+    within: 15
+    any_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 =", "Audio Play"]
+  - name: Camera skill connects to the emulator camera server
+    source: video
+    after: inject
+    within: 15
+    any_of: ["TCP Connection from"]
+  - name: snapshot JPEG is saved in fixed\CameraSnapshots
+    after: inject
+    within: 30
+    files_appeared:
+      dir: ../../CameraSnapshots
+      pattern: "*.jpg"
+      min_count: 1
+    known_limitation: O-01
+  - name: connection is up at the end
+    at_end: connection_established

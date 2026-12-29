@@ -1,0 +1,50 @@
+id: SIM-022
+name: Motion cooldown and repeated trigger during animation
+description: >
+  Triggers the motion branch (shared fake ADC 4095 for 3 s, then 0), injects
+  4095 again for 4 s while the first animation is still running (the motion
+  script is busy, and the ADC is back at 0 before it reads again), then waits
+  for the cooldown and triggers a second time. Checks that no action starts
+  between the first cycle and the cooldown end, that the second trigger starts
+  a new animation, that the second animation stops afterwards, and that ARC
+  stays connected. The shared ADC also reaches the light script; its reaction
+  is not checked here.
+project: ../../daily-use/Hexe - Daily Use.EZB
+adc:
+  dark_and_motion: 4095
+  idle: 0
+steps:
+  - {wait: 5}
+  - {adc: dark_and_motion, label: inject1}
+  - {wait: 3}
+  - {adc: idle, label: release1}
+  - {wait: 4}
+  - {adc: dark_and_motion, label: inject_during}
+  - {wait: 4}
+  - {adc: idle, label: release_during}
+  - {wait: 46}
+  - {adc: dark_and_motion, label: inject2}
+  - {wait: 15}
+  - {adc: idle, label: release2}
+  - {wait: 55}
+expect:
+  - name: first motion branch starts an animation action
+    after: inject1
+    within: 15
+    any_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 =", "Audio Play"]
+  - name: repeated trigger during the animation starts no extra action
+    after: inject1
+    from: 32
+    within: 24
+    none_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 =", "Audio Play"]
+  - name: second trigger after the cooldown starts an animation action
+    after: inject2
+    within: 15
+    any_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 =", "Audio Play"]
+  - name: second animation has stopped 30-45 s after release
+    after: release2
+    from: 30
+    within: 15
+    none_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 =", "Audio Play"]
+  - name: connection is up at the end
+    at_end: connection_established

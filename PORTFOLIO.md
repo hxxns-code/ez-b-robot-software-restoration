@@ -46,11 +46,21 @@ self-verifying software package that needs only physical calibration to run.
 
 ### Simulation & testing (relevant to "simulation" in the job description)
 - Built a **deterministic offline simulator** of the robot's scripting language
-  with mocked sensors and connection — the same *category* of tooling a robot
+  with mocked sensors and connection - the same *category* of tooling a robot
   pipeline uses to test policies before deployment (though logic-level, not a
   physics engine).
-- Complementary use of a **hardware emulator** (EZ-B Emulator) for
-  runtime-level checks (connection, handshake, camera binding).
+- Built an **emulator-backed software-in-the-loop harness** (`simulation/`)
+  that runs the unmodified project in real ARC against Synthiam's EZ-B Emulator
+  on temporary copies, injects sensor values / clicks real buttons, and checks
+  the emulator's own command log. It covers 8 scenarios / 36 checks (watchdog
+  reconnect, latency, camera server, Demo Modus, motion cooldown, 100 s light
+  sleep transition, voice audio path, overlapping sensor triggers) plus
+  compatibility probes over 8 firmware profiles, 5 project variants and a
+  read-only speech-recognition diagnosis.
+- **Honest runtime findings:** discovered an intermittent ARC-side stall when
+  two scripts call `Say()` together (O-07), showed the snapshot JPEG is still
+  unproven even with the emulator camera server (O-01), and kept/reported one
+  unexplained extra-audio run instead of hiding it.
 
 ### Security (transferable)
 - Malware triage, quarantine, integrity hashing, persistence-surface audit,
@@ -69,7 +79,7 @@ simulation, and robot learning**. I assess this project against that honestly:
 |---|---|
 | **PyTorch / model training** | ❌ Not demonstrated. No model was trained or loaded in Python. |
 | **Imitation learning / VLA** | ❌ Not demonstrated. |
-| **Simulation** | ⚠️ *Adjacent* — I built a custom logic-level interpreter/simulator, but **not** a physics/RL simulator (MuJoCo/Isaac/NVIDIA Isaac Lab). |
+| **Simulation** | ⚠️ *Adjacent* — I built a custom logic-level interpreter/simulator plus a real-ARC + EZ-B Emulator SIL harness with injected inputs and command-log checks, but **not** a physics/RL simulator (MuJoCo/Isaac/NVIDIA Isaac Lab). |
 | **Robot control / actuation / sensors** | ✅ Demonstrated at the logic/config level (no physical robot). |
 | **Software engineering & testing** | ✅ Strongly demonstrated. |
 | **Real robot debugging / runtime understanding** | ✅ Demonstrated (via emulator + static analysis). |
@@ -94,8 +104,11 @@ support.
    in my own test tooling, and adding a regression test for it.
 4. **The reverse-engineering method** — how I inferred the `.EZB` schema from
    samples and turned it into validation rules.
-5. **Security honesty** — why I reported the malware as "strongly suspected"
+5. **Security honesty** - why I reported the malware as "strongly suspected"
    rather than "confirmed", and what would be needed to confirm it.
+6. **Runtime testing honesty** - how the SIL harness found an intermittent
+   ARC-side `Say()` stall (O-07), kept failed/anomalous reports instead of
+   cherry-picking, and clearly marked emulator results as not hardware proof.
 
 ## 5. Evidence map
 
@@ -104,5 +117,7 @@ support.
 | 18 defects corrected | `docs/RESTORATION-METHODOLOGY.md` (register) |
 | 98/98 tests | `tests/` + `docs/TESTING-AND-VALIDATION.md` |
 | Custom interpreter | `tests/ezscript_sim.py` |
+| SIL harness (8 scenarios / 36 checks) + probes | `simulation/` + `docs/TESTING-AND-VALIDATION.md` |
+| Runtime findings O-07 / O-01 / SIM-018 anomaly | `docs/TESTING-AND-VALIDATION.md` + `simulation/README.md` |
 | Security incident | `docs/SECURITY-ASSESSMENT.md` |
 | No physical robot / no ML | stated explicitly in `README.md` and here |

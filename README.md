@@ -1,14 +1,16 @@
 # Robot Software Restoration & Testing — Animatronic (Synthiam ARC / EZ-B v4)
 
 > Reverse-engineering, restoration, and validation of a consumer animatronic
-> robot's software environment, including a custom EZScript interpreter and
-> offline test suite, and an incident response on four suspicious executables.
+> robot's software environment, including a custom EZScript interpreter, an
+> offline test suite, an emulator-backed software-in-the-loop harness, and an
+> incident response on four suspicious executables.
 
 A portfolio case study in **robotics software engineering, debugging, and
 security**: I took over a partially-broken Synthiam ARC robot project, mapped its
 closed XML format, identified and corrected **18 defects**, built a **custom
-offline interpreter + 98-test suite** to prove the fixes without hardware, and
-documented the whole thing for a seamless handover.
+offline interpreter + 98-test suite** and an **emulator-backed SIL harness**
+(8 scenarios / 36 checks + firmware and project-variant probes) to test the
+fixes without hardware, and documented the whole thing for a seamless handover.
 
 ---
 
@@ -31,7 +33,7 @@ documented the whole thing for a seamless handover.
 | Sensor integration | ✅ | Motion sensor (ADC2), light sensor (ADC0) — threshold + cooldown logic |
 | Camera integration | ✅ | Camera skill, `CameraSnapshot`, `EZB://` auto-bind, tracking config |
 | Actuator / servo control | ✅ | Mouth servo D6 (limits), eye outputs D8/D9, switched outputs D0–D3, PWM D23 |
-| Robotics simulation & testing | ✅ | Custom EZScript interpreter + emulator-based verification |
+| Robotics simulation & testing | ✅ | Custom EZScript interpreter + emulator-backed SIL harness (`simulation/`, 8 scenarios / 36 checks) + compatibility probes |
 | Machine learning / imitation learning / VLA | ❌ | **Not present** — see "Honest limitations" |
 
 ---
@@ -95,10 +97,19 @@ between forms, triggered by:
 4. **Built an offline test framework** — a custom EZScript tokenizer + parser +
    simulator (`tests/ezscript_sim.py`) and a **98-test suite** across 4 domains
    (structure, security, sensors, connection).
-5. **Conducted a security incident response** — quarantined four byte-identical
+5. **Built an emulator-backed software-in-the-loop harness** (`simulation/`) —
+   drives the real ARC against Synthiam's EZ-B Emulator on temporary copies of
+   the project, injects sensor values / clicks real buttons, checks the
+   emulator's own command log and cleans up. It covers **8 scenarios / 36
+   checks** (latency, camera server, Demo Modus, cooldown, sleep transition,
+   watchdog, voice audio path, motion+darkness) and includes probes for all 8
+   emulator firmware profiles and all 5 fixed project variants. Findings were
+   reported honestly, including an intermittent ARC-side `Say()` stall (O-07),
+   an unproven snapshot save (O-01), and one unexplained audio-clip run.
+6. **Conducted a security incident response** — quarantined four byte-identical
    suspicious executables, audited the project tree and Windows autorun
    persistence, and codified the scan as a repeatable test (`tests/security_scan.py`).
-6. **Documented everything** — handover notes, changelog, install/run/test
+7. **Documented everything** — handover notes, changelog, install/run/test
    guides, acceptance criteria, and an honest limitations register.
 
 ## Repository structure
@@ -121,11 +132,24 @@ between forms, triggered by:
 │   ├── run_tests.py                 ← runner
 │   ├── demo_standalone.py           ← runnable demo (no project files needed)
 │   └── README.md
+├── simulation/
+│   ├── runner.py                    ← SIL runner: real ARC + EZ-B Emulator, temp project copy
+│   ├── environment.py               ← starts/drives/stops ARC and the emulator
+│   ├── win32.py                     ← window-message wrapper (no injection)
+│   ├── firmware_probe.py            ← all 8 emulator firmware profiles
+│   ├── project_probe.py             ← all 5 fixed project variants
+│   ├── scenarios/*.yaml             ← SIM-006, 017, 018, 019, 020, 021, 022, 023
+│   └── README.md                    ← harness docs, results summary, limits
 └── scripts/
     ├── Find-EZB.ps1                 ← UDP-4242 device discovery helper
     ├── find-robot-ip.cmd            ← wrapper
     └── setup-german.ps1             ← German speech-language setup
 ```
+
+The SIL harness and probes need the private `.EZB` copies, an installed ARC +
+EZ-B Emulator, and a desktop Windows session; the raw private reports/logs are
+excluded from this repository (see the publish guide), and the evidence is
+summarised in `docs/TESTING-AND-VALIDATION.md`.
 
 ## Getting started (runnable without the client's files)
 
@@ -142,11 +166,24 @@ the standalone demo.
 
 ## Testing & validation (summary)
 
-- **98 / 98 automated checks pass** across 4 suites (structural 41, security 22,
+- **98 / 98 offline checks pass** across 4 suites (structural 41, security 22,
   sensors 20, connection 15).
 - **Emulator-verified** (real ARC runtime, fake hardware): project load (20
   skills), connection + firmware handshake, `EZB://` camera auto-bind, sensor
-  auto-start, 3.24 s dead-slot fallback.
+  auto-start, 3.24 s dead-slot fallback, `ScriptStartWait` blocking,
+  `ScriptStart` no-op on a running loop, Disconnect -> watchdog reconnect.
+- **SIL harness** (`simulation/`): **8 scenarios / 36 checks** — SIM-017,
+  SIM-019, SIM-021, SIM-022 and SIM-023 passed; SIM-006 is intermittent and
+  reproduces O-07; SIM-018 streams the Soundboard v4 voice clips to the emulator
+  (6 of 7 kept runs passed; 1 unexplained extra-clip run); SIM-020 connects
+  ARC's camera to the emulator camera server but still produces no snapshot
+  JPEG (O-01). First runs that failed on harness/check bugs are kept and
+  documented.
+- **Compatibility probes**: 8 emulator firmware profiles (only the three
+  `EZB_v4_OS_*` profiles carry full v4 commands + Soundboard audio), 5 fixed
+  project variants (all load/connect; only the daily-use copies auto-start the
+  sensor loops), and a read-only speech-recognition diagnosis (de-DE recognizer
+  and microphone present, ARC still reports a mismatch and shows its error box).
 - **Simulator** (custom interpreter): sensor thresholds/cooldown/branch-isolation,
   fallback chain, watchdog blocking/no-overlap, bounded retry (10 attempts / 5 min).
 - Full detail and the limitations of each evidence class are in
@@ -161,7 +198,21 @@ the standalone demo.
   this project. The robot uses ARC's *pre-trained* speech recognition and object
   tracking as consumables; I did not train any model.
 - The custom interpreter is a **logic simulation**, not an ARC-conformance or
-  physics simulation.
+  physics simulation. The SIL harness adds real ARC + EZ-B Emulator evidence,
+  but it still does not test servos, sensors, power, optics, speaker or Wi-Fi.
+- **Audio was not heard or recorded.** The emulator logs Soundboard command
+  traffic only; ARC's PC-side `Say()` output was not captured, and the emulator
+  plays no sound.
+- **Camera snapshots are unproven.** The emulator camera server accepted a TCP
+  connection in SIM-020, but no snapshot JPEG was saved; the physical camera
+  remains untested.
+- **Speech recognition could not start inside ARC on the test PC** (the
+  installed `de-DE` recognizer and microphone were present but ARC logged a
+  language mismatch and showed its error box); voice-command handlers were not
+  exercised. No Windows setting was changed.
+- **One SIM-018 extra-clip anomaly remains unexplained** (1 of 7 kept runs;
+  six extra sound-only Soundboard clips streamed after the trigger ended, not
+  reproduced in 3 later runs; cause undetermined and not claimed as a defect).
 - The malware classification is **strongly suspected** (static evidence), not an
   independent dynamic/AV verdict.
 

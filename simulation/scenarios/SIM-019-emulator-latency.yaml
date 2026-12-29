@@ -1,0 +1,34 @@
+id: SIM-019
+name: Emulator response latency (200 ms)
+description: >
+  Sets the emulator's "Delay between responses (ms)" option to 200 (to imitate
+  a slow link) and injects the shared fake ADC 4095 for 20 s, then 0. Checks
+  that ARC still enters the motion branch, runs and stops an animation action,
+  and stays connected. This is only a fixed per-response delay in the emulator;
+  it is not a real Wi-Fi latency, loss or bandwidth test and it does not use
+  the physical robot.
+project: ../../daily-use/Hexe - Daily Use.EZB
+connect_timeout_s: 20
+emulator:
+  response_delay_ms: 200
+adc:
+  dark_and_motion: 4095
+  idle: 0
+steps:
+  - {wait: 5}
+  - {adc: dark_and_motion, label: inject}
+  - {wait: 20}
+  - {adc: idle, label: release}
+  - {wait: 45}
+expect:
+  - name: motion branch starts an animation action
+    after: inject
+    within: 20
+    any_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 =", "Audio Play"]
+  - name: animation has stopped 45 s after the trigger ends
+    after: release
+    from: 45
+    within: 15
+    none_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 =", "Audio Play"]
+  - name: connection is up at the end
+    at_end: connection_established

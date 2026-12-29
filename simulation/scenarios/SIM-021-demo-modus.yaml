@@ -1,0 +1,38 @@
+id: SIM-021
+name: Demo Modus runs for 60 s and ends in STAND
+description: >
+  Clicks the Start button of the project's "Demo Modus" script form in ARC
+  (the same button a user clicks). Demo Modus sets volume 100, starts the
+  Animation loop 2 s later for 53 s, stops it, waits 5 s and jumps to the
+  STAND Auto Position frame. Checks several animation actions, the STAND
+  return, quiet afterwards and connection at the end. No fake sensor value is
+  injected; the shared fake ADC stays 0. The script's SetVolume(100) produces
+  no line in the emulator log, so it is not checked here (the first run,
+  20261229-002148-SIM-021, failed only on that unobservable check).
+project: ../../daily-use/Hexe - Daily Use.EZB
+steps:
+  - {wait: 4}
+  - {do: arc_button, script: "Demo Modus", button: "Start", label: demo}
+  - {wait: 68}
+expect:
+  - name: demo starts an animation action
+    after: demo
+    within: 10
+    any_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 =", "Audio Play"]
+  - name: demo runs several animation actions
+    after: demo
+    from: 3
+    within: 52
+    min_count: {of: "Audio Play", count: 3}
+  - name: demo ends in the STAND frame (D6 = 20)
+    after: demo
+    from: 57
+    within: 8
+    any_of: ["Set Servo Position D6 = 20"]
+  - name: no animation commands after the demo has ended
+    after: demo
+    from: 67
+    within: 8
+    none_of: ["Set Servo Position", "Set PWM D0 =", "Set PWM D1 =", "Set PWM D2 =", "Set PWM D3 =", "Audio Play"]
+  - name: connection is up at the end
+    at_end: connection_established
