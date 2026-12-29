@@ -82,6 +82,11 @@ the parent-folder 2024 originals were not opened.
 
 ## 3. Required steps before physical production sign-off
 
+**Pre-flight status (2026-12-29):** a 20 s UDP-4242 discovery attempt saw no
+EZ-B broadcast; no robot address file was created; TCP to the documented AP
+fallback `192.168.1.1:23` failed. The robot IP is still unknown, slot 0 remains
+the placeholder, and physical commissioning is **0 of 12 areas**.
+
 1. **Network:** find the robot IP (`Find robot IP.cmd` or router), set slot 0
    in the daily-use project to `<robot-IP>:23`, confirm `5 EZBs, 1 connected`.
 2. **Power first:** measure supply voltage at the EZ-B while D6 moves; fix any
