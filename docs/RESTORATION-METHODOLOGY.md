@@ -109,11 +109,14 @@ runtime-tier evidence the offline interpreter cannot provide:
   `ScriptStart` on a running script neither duplicates nor restarts it, and the
   Disconnect-button path reconnects through the watchdog with one loop instance
   each.
-- **Found an ARC-side limitation (O-07):** when two scripts call `Say()` at
-  almost the same moment, the later call finishes and the earlier one can stall
-  indefinitely; the emulator log shows it only as missing output commands. This
-  was reproduced intermittently and confirmed with marker scripts in temporary
-  copies, not by changing the project.
+- **Found and fixed an ARC-side limitation (O-07):** when two scripts call
+  `Say()` at almost the same moment, the later call finishes and the earlier
+  one can stall indefinitely; the emulator log shows it only as missing output
+  commands. This was reproduced intermittently and confirmed with marker
+  scripts in temporary copies. On 2026-12-29 the daily-use sensor scripts were
+  changed to serialize `Say()` through a shared `$SayBusy` guard; 3 of 3
+  post-fix SIM-006 runs passed with D8/D9 on (the underlying ARC bug itself is
+  not fixed, and hardware remains untested).
 - **Confirmed software limits:** the emulator camera server accepts ARC's camera
   TCP connection but no snapshot JPEG is saved (O-01), and only the v4 firmware
   profiles carry the full Soundboard audio path in the firmware probe.

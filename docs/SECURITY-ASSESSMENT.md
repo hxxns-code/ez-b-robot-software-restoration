@@ -49,7 +49,7 @@ Four **byte-identical** executables were present in the delivered project folder
 4. **Persistence audit** — `HKCU/HKLM/Wow6432Node ...\Run` keys checked → only
    legitimate entries; nothing points at the quarantined files.
 5. **Codified the scan** as a repeatable test (`../tests/security_scan.py`,
-   22 checks, incl. quarantine-integrity and persistence checks).
+   23 checks, incl. quarantine-integrity and persistence checks).
 
 ## 4. Limitations (stated plainly)
 

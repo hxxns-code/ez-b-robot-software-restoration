@@ -3,11 +3,13 @@ name: Motion and darkness at the same time
 description: >
   The emulator's Fake ADC field applies to every channel, so setting it to 4095
   makes the motion script and the light script pass their >140 threshold
-  together. Checks that the motion branch runs, that the dark branch switches
-  the eyes on (expected, but blocked on 2026-12-28 by known limitation O-07:
-  the two scripts' Say() calls overlap and the light script stalls), that the
-  eyes stay on while it is dark, and that the animation ends. Eyes-stay-on is
-  only evaluated if the eyes actually switched on.
+  together. Before 2026-12-29 this reproduced O-07 (the two scripts' Say() calls
+  overlapped and the light script stalled, so D8/D9 never switched on); the
+  daily-use scripts now serialize Say() through a shared $SayBusy guard, and
+  the eyes-on check is a normal failing check again. Checks that the motion
+  branch runs, the dark branch switches the eyes on, the eyes stay on while it
+  is dark, the animation ends, and the connection is up. Eyes-stay-on is only
+  evaluated if the eyes actually switched on.
 project: ../../daily-use/Hexe - Daily Use.EZB
 adc:
   dark_and_motion: 4095
@@ -23,7 +25,6 @@ expect:
     after: inject
     within: 12
     all_of: ["Set Digital Port D8 On", "Set Digital Port D9 On"]
-    known_limitation: O-07
   - name: motion branch starts an animation action
     after: inject
     within: 15

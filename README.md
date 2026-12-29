@@ -8,7 +8,7 @@
 A portfolio case study in **robotics software engineering, debugging, and
 security**: I took over a partially-broken Synthiam ARC robot project, mapped its
 closed XML format, identified and corrected **18 defects**, built a **custom
-offline interpreter + 98-test suite** and an **emulator-backed SIL harness**
+offline interpreter + 99-test suite** and an **emulator-backed SIL harness**
 (8 scenarios / 36 checks + firmware and project-variant probes) to test the
 fixes without hardware, and documented the whole thing for a seamless handover.
 
@@ -95,7 +95,7 @@ between forms, triggered by:
    `Verbinden` connector, and a connection watchdog with native blocking
    `ScriptStartWait` (no re-entrant reconnects).
 4. **Built an offline test framework** — a custom EZScript tokenizer + parser +
-   simulator (`tests/ezscript_sim.py`) and a **98-test suite** across 4 domains
+   simulator (`tests/ezscript_sim.py`) and a **99-test suite** across 4 domains
    (structure, security, sensors, connection).
 5. **Built an emulator-backed software-in-the-loop harness** (`simulation/`) —
    drives the real ARC against Synthiam's EZ-B Emulator on temporary copies of
@@ -105,7 +105,9 @@ between forms, triggered by:
    watchdog, voice audio path, motion+darkness) and includes probes for all 8
    emulator firmware profiles and all 5 fixed project variants. Findings were
    reported honestly, including an intermittent ARC-side `Say()` stall (O-07),
-   an unproven snapshot save (O-01), and one unexplained audio-clip run.
+   fixed in the daily-use scripts with a shared `$SayBusy` guard (3/3 post-fix
+   SIM-006 runs passed), an unproven snapshot save (O-01), and one unexplained
+   audio-clip run.
 6. **Conducted a security incident response** — quarantined four byte-identical
    suspicious executables, audited the project tree and Windows autorun
    persistence, and codified the scan as a repeatable test (`tests/security_scan.py`).
@@ -126,7 +128,7 @@ between forms, triggered by:
 │   ├── ezscript_sim.py              ← custom EZScript interpreter (self-contained)
 │   ├── harness.py                   ← test recorder
 │   ├── validate_project.py          ← structural validation suite (41 checks)
-│   ├── security_scan.py             ← content/filesystem/persistence scan (22 checks)
+│   ├── security_scan.py             ← content/filesystem/persistence scan (23 checks)
 │   ├── simulate_sensors.py          ← sensor logic simulation (20 checks)
 │   ├── simulate_connection.py       ← connection/watchdog simulation (15 checks)
 │   ├── run_tests.py                 ← runner
@@ -166,18 +168,22 @@ the standalone demo.
 
 ## Testing & validation (summary)
 
-- **98 / 98 offline checks pass** across 4 suites (structural 41, security 22,
-  sensors 20, connection 15).
+- **99 / 99 offline checks pass** across 4 suites (structural 41, security 23,
+  sensors 20, connection 15) — includes the 2026-12-29 pre-O-07-fix backup in
+  the security content scan.
 - **Emulator-verified** (real ARC runtime, fake hardware): project load (20
   skills), connection + firmware handshake, `EZB://` camera auto-bind, sensor
   auto-start, 3.24 s dead-slot fallback, `ScriptStartWait` blocking,
   `ScriptStart` no-op on a running loop, Disconnect -> watchdog reconnect.
-- **SIL harness** (`simulation/`): **8 scenarios / 36 checks** — SIM-017,
-  SIM-019, SIM-021, SIM-022 and SIM-023 passed; SIM-006 is intermittent and
-  reproduces O-07; SIM-018 streams the Soundboard v4 voice clips to the emulator
-  (7 of 8 kept runs passed; 1 unexplained extra-clip run); SIM-020 connects
-  ARC's camera to the emulator camera server but still produces no snapshot
-  JPEG (O-01). First runs that failed on harness/check bugs are kept and
+- **SIL harness** (`simulation/`): **8 scenarios / 36 checks** — after fixing
+  O-07 in the daily-use sensor scripts with a shared `$SayBusy` speech guard,
+  the post-fix full suite passed SIM-006, SIM-017, SIM-018, SIM-019, SIM-021,
+  SIM-022 and SIM-023; SIM-006 passed 3/3 post-fix full runs with D8/D9 on
+  (pre-fix it was 1 of 5 with 4 O-07 failures). SIM-018 streams the Soundboard
+  v4 voice clips to the emulator (8 of 9 kept runs passed; 1 unexplained
+  extra-clip run, not reproduced in 5 later runs). SIM-020 connects ARC's
+  camera to the emulator camera server but still produces no snapshot JPEG
+  (O-01). First runs that failed on harness/check bugs are kept and
   documented.
 - **Compatibility probes**: 8 emulator firmware profiles (only the three
   `EZB_v4_OS_*` profiles carry full v4 commands + Soundboard audio), 5 fixed
@@ -210,9 +216,13 @@ the standalone demo.
   installed `de-DE` recognizer and microphone were present but ARC logged a
   language mismatch and showed its error box); voice-command handlers were not
   exercised. No Windows setting was changed.
-- **One SIM-018 extra-clip anomaly remains unexplained** (1 of 8 kept runs;
+- **O-07 is fixed only as a script-level guard:** `Bewegungs-Sensor` and
+  `Licht-Sensor` in the daily-use project serialize their `Say()` calls with
+  `$SayBusy`; the underlying ARC overlap bug is not fixed, other project copies
+  keep the old scripts, and hardware is untested.
+- **One SIM-018 extra-clip anomaly remains unexplained** (1 of 9 kept runs;
   six extra sound-only Soundboard clips streamed after the trigger ended, not
-  reproduced in 4 later runs; cause undetermined and not claimed as a defect).
+  reproduced in 5 later runs; cause undetermined and not claimed as a defect).
 - The malware classification is **strongly suspected** (static evidence), not an
   independent dynamic/AV verdict.
 

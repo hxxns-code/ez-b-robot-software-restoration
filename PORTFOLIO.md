@@ -17,7 +17,7 @@ animatronic driven by an EZ-B v4 controller. The software loaded but behaved
 wrongly — voice commands moved the wrong motor, the robot went deaf after every
 connection, a sensor loop pinned the CPU, and a camera/animation chain never
 fired. I reverse-engineered the closed `.EZB` XML format, corrected 18 defects,
-built a **custom EZScript interpreter and a 98-test offline suite** to prove the
+built a **custom EZScript interpreter and a 99-test offline suite** to prove the
 fixes without hardware, quarantined four suspicious executables found in the
 delivery, and produced a fully documented handover. The result is a
 self-verifying software package that needs only physical calibration to run.
@@ -29,7 +29,7 @@ self-verifying software package that needs only physical calibration to run.
   working model (forms, GUIDs, scripts, slots, speech, camera).
 - **Debugging** real behavioural bugs — wrong output pin, busy-loop, state
   left paused, event chain that never fired, timing errors.
-- **Test engineering** — building a custom interpreter + 98-check regression
+- **Test engineering** - building a custom interpreter + 99-check regression
   suite so fixes are *provable*, not asserted.
 - **Self-review** — the suite caught and fixed defects in its *own* framework
   (interpreter branch-isolation bug, wrong original-identification, a scan that
@@ -58,9 +58,11 @@ self-verifying software package that needs only physical calibration to run.
   compatibility probes over 8 firmware profiles, 5 project variants and a
   read-only speech-recognition diagnosis.
 - **Honest runtime findings:** discovered an intermittent ARC-side stall when
-  two scripts call `Say()` together (O-07), showed the snapshot JPEG is still
-  unproven even with the emulator camera server (O-01), and kept/reported one
-  unexplained extra-audio run instead of hiding it.
+  two scripts call `Say()` together (O-07), then fixed it in the daily-use
+  scripts with a shared `$SayBusy` speech guard (3 of 3 post-fix SIM-006 runs
+  passed with D8/D9 on), showed the snapshot JPEG is still unproven even with
+  the emulator camera server (O-01), and kept/reported one unexplained
+  extra-audio run instead of hiding it.
 
 ### Security (transferable)
 - Malware triage, quarantine, integrity hashing, persistence-surface audit,
@@ -107,15 +109,16 @@ support.
 5. **Security honesty** - why I reported the malware as "strongly suspected"
    rather than "confirmed", and what would be needed to confirm it.
 6. **Runtime testing honesty** - how the SIL harness found an intermittent
-   ARC-side `Say()` stall (O-07), kept failed/anomalous reports instead of
-   cherry-picking, and clearly marked emulator results as not hardware proof.
+   ARC-side `Say()` stall (O-07), verified a script-level `$SayBusy` fix in the
+   daily-use project, kept failed/anomalous reports instead of cherry-picking,
+   and clearly marked emulator results as not hardware proof.
 
 ## 5. Evidence map
 
 | Claim | Where it's evidenced |
 |---|---|
 | 18 defects corrected | `docs/RESTORATION-METHODOLOGY.md` (register) |
-| 98/98 tests | `tests/` + `docs/TESTING-AND-VALIDATION.md` |
+| 99/99 tests | `tests/` + `docs/TESTING-AND-VALIDATION.md` |
 | Custom interpreter | `tests/ezscript_sim.py` |
 | SIL harness (8 scenarios / 36 checks) + probes | `simulation/` + `docs/TESTING-AND-VALIDATION.md` |
 | Runtime findings O-07 / O-01 / SIM-018 anomaly | `docs/TESTING-AND-VALIDATION.md` + `simulation/README.md` |

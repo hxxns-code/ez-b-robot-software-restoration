@@ -10,7 +10,7 @@ without your explicit approval.**
 | | |
 |---|---|
 | **Name** | `ez-b-robot-software-restoration` |
-| **Description** | "Reverse-engineering, restoration, and testing of a Synthiam ARC / EZ-B v4 animatronic robot, including a custom EZScript interpreter, 98-test offline suite, and an emulator-backed SIL harness." |
+| **Description** | "Reverse-engineering, restoration, and testing of a Synthiam ARC / EZ-B v4 animatronic robot, including a custom EZScript interpreter, 99-test offline suite, and an emulator-backed SIL harness." |
 | **Topics** | `robotics`, `reverse-engineering`, `testing`, `simulation`, `security`, `embedded`, `arc`, `ez-b` |
 | **License** | MIT (for *your* code — see the note in §5) |
 

@@ -21,17 +21,18 @@ Every result is tagged with its tier so "verified" is never overstated. SIL and
 emulator results are ARC-tier evidence only: they do **not** test the physical
 robot's servos, sensors, power, optics, speaker or Wi-Fi.
 
-## 2. The offline test suite - 98 checks, 4 suites
+## 2. The offline test suite - 99 checks, 4 suites
 
 | Suite | Checks | Scope |
 |---|---|---|
 | `validate_project.py` | 41 | original hashes, XML validity, GUID uniqueness, control-command target resolution, phrase limit, no invalid camera command, backup restorability |
-| `security_scan.py` | 22 | content scan (12 files), filesystem, quarantine integrity, autorun persistence |
+| `security_scan.py` | 23 | content scan (20 project files), filesystem, quarantine integrity, autorun persistence |
 | `simulate_sensors.py` | 20 | motion/light thresholds, cooldown, busy-loop, branch isolation |
 | `simulate_connection.py` | 15 | fallback chain, watchdog blocking, no-overlap, bounded retry |
 
-**Result: 98 / 98 passed.** The full suite reads the private `.EZB` files (not
-in this repository).
+**Result: 99 / 99 passed.** The full suite reads the private `.EZB` files (not
+in this repository). The 99 count includes the 2026-12-29 pre-O-07-fix backup,
+which the dynamic security content scan covers.
 
 ```bash
 cd tests
@@ -95,14 +96,14 @@ harness code and scenario YAML files are in this repository; the raw private
 reports are not included because emulator logs contain local network addresses,
 temporary paths and project hashes.
 
-The SIL suite has **8 scenarios / 36 checks** (separate from the 98 offline
+The SIL suite has **8 scenarios / 36 checks** (separate from the 99 offline
 checks), plus compatibility probes that are not pass/fail scenarios:
 
 | Scenario | Result | Evidence |
 |---|---|---|
-| SIM-006 - motion + darkness together | intermittent; **known limitation O-07** | 1 of 5 runs passed; 4 runs never switched D8/D9 on (the light script stalled at `Say()`), while the motion branch and animation ran |
+| SIM-006 - motion + darkness together | **passed after the O-07 fix; pre-fix intermittent** | pre-fix: 1 of 5 runs passed; 4 runs never switched D8/D9 on (the light script stalled at `Say()`), while the motion branch and animation ran. Post-fix (shared `$SayBusy` guard in the daily-use sensor scripts): **3 of 3** full runs passed with D8/D9 On at +0.9-1.0 s, eyes staying on and animation running |
 | SIM-017 - Disconnect button -> watchdog | **pass** | no ADC reads for 5.9 s while disconnected; reconnect at 5.87 s; one loop copy each (2.45 / 1.20 reads/s); connected at end |
-| SIM-018 - motion-triggered witch voice | **intermittent: 7 of 8 kept runs passed** | Soundboard v4 voice clips streamed to the emulator in all 8 runs (sizes match embedded files); 1 run failed the audio-stop check with six extra sound-only clips from +27 s to shutdown (cause undetermined, not reproduced in 4 later runs). `Say()` is PC-side and not in the log; emulator plays no sound. D8/D9 stayed off in 6 of 8 (O-07) |
+| SIM-018 - motion-triggered witch voice | **8 of 9 kept runs passed** | Soundboard v4 voice clips streamed to the emulator in all 9 runs (sizes match embedded files); 1 run failed the audio-stop check with six extra sound-only clips from +27 s to shutdown (cause undetermined, not reproduced in 5 later runs). `Say()` is PC-side and not in the log; emulator plays no sound. D8/D9 stayed off in 6 of 9 pre-fix runs and came on in 3 (the 2 clean pre-fix runs and post-fix `20261229-020417-SIM-018`) |
 | SIM-019 - 200 ms emulator response delay | **pass** | delay box set/read back 200 ms; connect 1.1 s vs 0.2-0.3 s; motion branch, two animation actions, stop and connection all OK |
 | SIM-020 - emulator camera server on port 24 | **known limitation O-01** | Camera skill opened a TCP connection to the emulator camera server (Video-tab log), motion/animation ran, but **no snapshot JPEG** appeared in the snapshot folder within 30 s |
 | SIM-021 - Demo Modus Start button | **pass** | 4 Audio Play actions at demo +2.1 / +17.1 / +32.1 / +47.2 s; STAND (`D6 = 20`) at +60.1 s; quiet afterwards. First run failed only on a removed `Set Volume` check the emulator never logs |
@@ -113,12 +114,27 @@ The first-run failures (SIM-021 and SIM-023) were harness/check errors, not
 project failures: both reports were kept in the private workspace and the
 reruns passed.
 
-**Live full re-run (2026-12-29 01:27-01:46):** the complete runner (all 8
+**Pre-fix live re-run (2026-12-29 01:27-01:46):** the complete runner (all 8
 scenarios) exited 0 with the same outcomes — SIM-017/018/019/021/022/023
 passed; SIM-006 was known-limitation O-07 (`20261229-012751-SIM-006`);
 SIM-020 was known-limitation O-01 (`20261229-013325-SIM-020`). Both probes
 were rerun immediately afterwards and matched the earlier outcomes
 (`20261229-014001-FIRMWARE-profiles`, `20261229-014352-PROJECT-variants`).
+
+**O-07 fix and post-fix verification (2026-12-29 02:01-02:18):**
+`Bewegungs-Sensor` and `Licht-Sensor` in `daily-use\Hexe - Daily Use.EZB` now
+serialize every `Say()` through a shared `$SayBusy` guard (`:wait_say_*` loop
+with `sleep(100)`, set before `Say()`, clear after; pre-fix file backed up under
+`fixed\backups\20261229-015914`). No original `.EZB` and no other copy was
+changed; `known_limitation: O-07` was removed from SIM-006. The full runner
+after the fix exited 0: SIM-006 (`20261229-020131-SIM-006` plus repeat runs
+`20261229-021610-SIM-006`, `20261229-021809-SIM-006`), SIM-017
+(`20261229-020247-SIM-017`), SIM-018 (`20261229-020417-SIM-018`), SIM-019
+(`20261229-020552-SIM-019`), SIM-021 (`20261229-020856-SIM-021`), SIM-022
+(`20261229-021131-SIM-022`) and SIM-023 (`20261229-021404-SIM-023`) passed;
+SIM-020 (`20261229-020722-SIM-020`) remained known-limitation O-01. All
+post-fix dark inject runs switched D8/D9 on. Both probes were rerun after the
+fix and reproduced the earlier outcomes.
 
 ### 5.3 Compatibility probes
 
@@ -163,21 +179,26 @@ voice commands remain untested.
 
 ### 5.4 Findings and open issues
 
-- **O-07 (ARC-side, intermittent):** when two scripts call `Say()` at almost the
-  same moment, the later call finishes and the earlier one can stall
-  indefinitely, so the rest of that script never runs. The emulator log shows
-  this only as missing servo/eye commands. Diagnostic copies with marker
-  commands confirmed either script can be the stalled one and removing one
-  `Say()` lets both finish. Not confirmed on physical hardware.
+- **O-07 (ARC-side, intermittent; fixed in the daily-use scripts):** when two
+  scripts call `Say()` at almost the same moment, the later call finishes and
+  the earlier one can stall indefinitely, so the rest of that script never
+  runs. The emulator log shows this only as missing servo/eye commands.
+  Diagnostic copies with marker commands confirmed either script can be the
+  stalled one and removing one `Say()` lets both finish. On 2026-12-29 the
+  daily-use `Bewegungs-Sensor` and `Licht-Sensor` were changed to serialize
+  `Say()` through a shared `$SayBusy` guard; 3 of 3 post-fix SIM-006 runs
+  passed with D8/D9 on, eyes staying on and animation running. The underlying
+  ARC bug is not fixed, other project copies keep the old scripts, and
+  physical hardware is untested.
 - **O-01 / H-06:** snapshot JPEG save is still unproven. The emulator camera
   server accepts ARC's TCP connection (SIM-020) but no `.jpg` is saved; the
   physical camera and snapshot bytes remain untested.
 - **One unexplained SIM-018 run:** six extra sound-only Soundboard clips streamed
   after the trigger ended with no servo or eye commands, although the fake ADC
-  had been idle since +20 s; it did not recur in 4 later runs and ARC's
+  had been idle since +20 s; it did not recur in 5 later runs and ARC's
   `Speaking watchdog: forced drain after 60000ms` line also appeared in the
   first three of those passing runs, so that line alone does not explain it.
-  Cause undetermined; all 8 reports are kept in the private workspace.
+  Cause undetermined; all 9 reports are kept in the private workspace.
 - **Physical commissioning is still pending:** no servo moved, no ADC was
   measured on hardware, no camera photon was captured, no speaker played.
 

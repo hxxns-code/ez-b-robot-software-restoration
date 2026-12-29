@@ -34,7 +34,7 @@ full, place this `tests\` folder back inside that project's `fixed\` directory:
 
 ```bash
 cd fixed\tests
-py run_tests.py     # exit 0 = all suites pass (98 checks)
+py run_tests.py     # exit 0 = all suites pass (99 checks)
 ```
 
 ## The simulator (`ezscript_sim.py`)
@@ -60,6 +60,8 @@ the real ARC and Synthiam EZ-B Emulator on a temporary copy of the private
 project (8 scenarios / 36 checks, plus firmware-profile and project-variant
 probes). It is **not** part of `run_tests.py` and needs ARC, the emulator, the
 private `.EZB` copies and a desktop Windows session to run. Results and known
-limitations (O-07 overlapping `Say()`, O-01 snapshot save, the one unexplained
-SIM-018 extra-clip run) are summarised in `../docs/TESTING-AND-VALIDATION.md`
-and `../simulation/README.md`. Raw reports are excluded from this repository.
+limitations (O-07 overlapping `Say()` — fixed in the daily-use scripts with a
+shared `$SayBusy` guard and verified 3/3 post-fix SIM-006 runs — O-01 snapshot
+save, the one unexplained SIM-018 extra-clip run) are summarised in
+`../docs/TESTING-AND-VALIDATION.md` and `../simulation/README.md`. Raw reports
+are excluded from this repository.

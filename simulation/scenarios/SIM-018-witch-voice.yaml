@@ -6,12 +6,14 @@ description: >
   visible in the emulator log) and starts the Animation loop, whose Auto
   Position actions play the project's Soundboard v4 tracks; those speech clips
   are streamed to the EZ-B and shown by the emulator's Audio commands. The
-  shared ADC also triggers the light script (known limitation O-07), so this
-  scenario checks the voice/audio path, not the eyes. It does not test what a
-  physical speaker sounds like, and the chosen Auto Position action is random.
+  shared ADC also triggers the light script (previously O-07; since the
+  2026-12-29 $SayBusy guard in the daily-use scripts both branches complete),
+  but this scenario checks the voice/audio path, not the eyes. It does not test
+  what a physical speaker sounds like, and the chosen Auto Position action is
+  random.
   The emulator log shows the audio commands only; it does not play or record
   sound, and ARC's Say() calls never appear in it. The "audio playback has
-  stopped afterwards" check is intermittent: it failed in 1 of 8 kept runs
+  stopped afterwards" check is intermittent: it failed in 1 of 9 kept runs
   because extra sound-only clips kept streaming (see README, SIM-018 notes).
 project: ../../daily-use/Hexe - Daily Use.EZB
 adc:
