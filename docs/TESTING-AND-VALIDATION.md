@@ -231,7 +231,16 @@ voice commands remain untested.
 - **No ML/VLA/PyTorch.** The project consumes ARC's pre-trained speech/object
   models; nothing was trained.
 
-## 7. What remains for physical commissioning
+## 7. Production readiness
+
+See `PRODUCTION-READINESS.md` for the go/no-go audit: the software package is
+**ready for controlled use** (emulator-verified, 99/99 offline checks, 8 SIL
+scenarios, fixed O-07 guard, clean manifest), while **unattended physical
+deployment is not yet ready** because hardware commissioning, ARC speech
+recognition, camera snapshot bytes, hard-disconnect recovery and the
+SIM-018 anomaly remain open.
+
+## 8. What remains for physical commissioning
 
 A documented procedure (not reproduced here, it references the excluded project)
 covers: power-under-load, mouth servo range, sensor threshold calibration,

@@ -123,7 +123,8 @@ between forms, triggered by:
 ├── docs/
 │   ├── RESTORATION-METHODOLOGY.md   ← how the restoration was done
 │   ├── SECURITY-ASSESSMENT.md       ← the incident response, redacted
-│   └── TESTING-AND-VALIDATION.md    ← test strategy + evidence + limits
+│   ├── TESTING-AND-VALIDATION.md    ← test strategy + evidence + limits
+│   └── PRODUCTION-READINESS.md      ← go/no-go audit: software ready, physical deployment blocked
 ├── tests/
 │   ├── ezscript_sim.py              ← custom EZScript interpreter (self-contained)
 │   ├── harness.py                   ← test recorder
