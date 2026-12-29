@@ -124,7 +124,8 @@ between forms, triggered by:
 │   ├── RESTORATION-METHODOLOGY.md   ← how the restoration was done
 │   ├── SECURITY-ASSESSMENT.md       ← the incident response, redacted
 │   ├── TESTING-AND-VALIDATION.md    ← test strategy + evidence + limits
-│   └── PRODUCTION-READINESS.md      ← go/no-go audit: software ready, physical deployment blocked
+│   ├── PRODUCTION-READINESS.md      ← go/no-go audit: software ready, physical deployment blocked
+│   └── ON-SITE-SAFETY.md            ← mandatory hazard/heat-stop/security protocol for physical testing
 ├── tests/
 │   ├── ezscript_sim.py              ← custom EZScript interpreter (self-contained)
 │   ├── harness.py                   ← test recorder

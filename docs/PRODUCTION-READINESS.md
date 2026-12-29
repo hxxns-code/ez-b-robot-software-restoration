@@ -13,6 +13,12 @@ The software is self-consistent, tested and backed up. **No physical robot was
 available during this work**, so a production sign-off for the physical prop
 cannot be given from emulator evidence alone.
 
+**Mandatory before any physical power-up:** follow `ON-SITE-SAFETY.md` (hazard
+review for D6/Auto Position frames, D0-D3/D23 outputs, thermal stop rules,
+supervision, current-limited supply/fuses, emergency power cut and PC security).
+Software cannot guarantee zero hazards or zero heat; hardware protection and
+supervised stop rules are required.
+
 ---
 
 ## 1. What passes now

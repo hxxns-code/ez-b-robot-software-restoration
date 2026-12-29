@@ -233,12 +233,14 @@ voice commands remain untested.
 
 ## 7. Production readiness
 
-See `PRODUCTION-READINESS.md` for the go/no-go audit: the software package is
+See `PRODUCTION-READINESS.md` for the go/no-go audit and `ON-SITE-SAFETY.md`
+for the mandatory hazard/heat-stop/security protocol: the software package is
 **ready for controlled use** (emulator-verified, 99/99 offline checks, 8 SIL
 scenarios, fixed O-07 guard, clean manifest), while **unattended physical
 deployment is not yet ready** because hardware commissioning, ARC speech
 recognition, camera snapshot bytes, hard-disconnect recovery and the
-SIM-018 anomaly remain open.
+SIM-018 anomaly remain open. Software cannot guarantee zero physical hazards or
+zero heat; hardware protection and supervised stop rules are required.
 
 ## 8. What remains for physical commissioning
 
