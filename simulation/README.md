@@ -86,14 +86,22 @@ command log the emulator writes itself.
 
 | ID | Name | What it shows | Last results (2026-12-28/29) |
 |---|---|---|---|
-| SIM-006 | Motion and darkness at the same time | both sensor scripts get ADC 4095; checks motion branch, dark branch (eyes D8/D9), eyes staying on and animation end | intermittent: **pass** in `20261228-023917-SIM-006`; known limitation **O-07** reproduced in `20261228-024405-SIM-006` and `20261228-024619-SIM-006`, and the dark-branch check failed the same way in the earlier run `20261228-022302` (report not kept) |
+| SIM-006 | Motion and darkness at the same time | both sensor scripts get ADC 4095; checks motion branch, dark branch (eyes D8/D9), eyes staying on and animation end | intermittent: **pass** in `20261228-023917-SIM-006`; known limitation **O-07** reproduced in `20261228-024405-SIM-006`, `20261228-024619-SIM-006` and the live rerun `20261229-012751-SIM-006`, and the dark-branch check failed the same way in the earlier run `20261228-022302` (report not kept) |
 | SIM-017 | Watchdog reconnects after a disconnect | sensor loops stop while disconnected, the watchdog reconnects, one copy of each loop runs afterwards | **pass** in `20261228-024048-SIM-017` |
-| SIM-018 | Witch voice (motion-triggered speech audio) | ADC 4095 triggers the motion branch; checks an animation action, the Soundboard v4 voice clips streamed to the emulator, that audio stops 30-45 s after release, and connection at the end | **pass** in 6 of 7 kept runs (`20261228-225946`, `20261228-230204`, `20261228-230349`, `20261229-004043`, `20261229-004211`, `20261229-004340`); **fail** in `20261228-225118`: extra Soundboard clips were still streaming +27 to +60 s after the inject (see "SIM-018: witch voice and extra clips" below) |
-| SIM-019 | Emulator response latency (200 ms) | emulator "Delay between responses (ms)" set to 200; ADC 4095 for 20 s then 0; checks motion branch starts an animation action, animation stops, connection up | **pass** in `20261229-001823-SIM-019`; connect took 1.1 s vs 0.2-0.3 s without delay; two auto-position actions played ~15 s apart |
-| SIM-020 | Camera server running (camera binding and snapshot) | emulator Video-tab camera server on TCP port 24; ADC 4095 for 20 s then 0; checks animation action, Camera skill TCP connection (Video log), snapshot JPEG in `fixed\CameraSnapshots`, connection up | **known-limitation O-01** in `20261229-002006-SIM-020`: ARC camera connected to port 24 (`camera-log.txt`), motion/animation ran, **no snapshot JPEG appeared** in `fixed\CameraSnapshots` (30 s window) |
-| SIM-021 | Demo Modus runs for 60 s and ends in STAND | clicks the **Start** button of the `Demo Modus` form in ARC; checks an animation action, >= 3 actions, STAND (D6 = 20) ~60 s later, quiet afterwards, connection up | **pass** in `20261229-002338-SIM-021`: actions at demo +2.1 / +17.1 / +32.1 / +47.2 s, STAND at +60.1 s. The earlier run `20261229-002148-SIM-021` **failed** only on a check for `Set Volume` that the emulator never logs; that unobservable check was removed and both reports are kept |
-| SIM-022 | Motion cooldown and repeated trigger during animation | trigger (3 s), repeated 4095 for 4 s during the animation, then a second trigger after the cooldown; checks no extra action in between, second animation starts and stops, connection up | **pass** in `20261229-002617-SIM-022`: actions at inject1 +4.8 / +19.8 s, repeated trigger ignored, second trigger at +57 s -> actions at +61.5 / +76.6 s, stopped and connected |
-| SIM-023 | Light script Sleep(100000) and light-to-dark transition | shared ADC 150 (light branch: eyes off, Sleep 100000) for 85 s, then 4095 (dark branch: eyes on); checks eyes off, no eye commands for 76 s, eyes on around +100 s, connection up | **pass** in `20261229-003129-SIM-023`: D8/D9 Off at +1.8 s after the 150 inject and On at +102.8 s, i.e. after the 100 s sleep. The earlier run `20261229-002851-SIM-023` **failed** only because the new `requires_anywhere` rule had a runner `NameError` (fixed); both reports are kept |
+| SIM-018 | Witch voice (motion-triggered speech audio) | ADC 4095 triggers the motion branch; checks an animation action, the Soundboard v4 voice clips streamed to the emulator, that audio stops 30-45 s after release, and connection at the end | **pass** in 7 of 8 kept runs (`20261228-225946`, `20261228-230204`, `20261228-230349`, `20261229-004043`, `20261229-004211`, `20261229-004340`, `20261229-013029`); **fail** in `20261228-225118`: extra Soundboard clips were still streaming +27 to +60 s after the inject (see "SIM-018: witch voice and extra clips" below) |
+| SIM-019 | Emulator response latency (200 ms) | emulator "Delay between responses (ms)" set to 200; ADC 4095 for 20 s then 0; checks motion branch starts an animation action, animation stops, connection up | **pass** in `20261229-001823-SIM-019` and the live rerun `20261229-013200-SIM-019`; connect took 1.1-1.2 s vs 0.2-0.3 s without delay; two auto-position actions played ~15 s apart |
+| SIM-020 | Camera server running (camera binding and snapshot) | emulator Video-tab camera server on TCP port 24; ADC 4095 for 20 s then 0; checks animation action, Camera skill TCP connection (Video log), snapshot JPEG in `fixed\CameraSnapshots`, connection up | **known-limitation O-01** in `20261229-002006-SIM-020` and live rerun `20261229-013325-SIM-020`: ARC camera connected to port 24 (`camera-log.txt`), motion/animation ran, **no snapshot JPEG appeared** in `fixed\CameraSnapshots` (30 s window) |
+| SIM-021 | Demo Modus runs for 60 s and ends in STAND | clicks the **Start** button of the `Demo Modus` form in ARC; checks an animation action, >= 3 actions, STAND (D6 = 20) ~60 s later, quiet afterwards, connection up | **pass** in `20261229-002338-SIM-021` and live rerun `20261229-013457-SIM-021`: actions at demo +2.1 / +17.1 / +32.1 / +47.2 s, STAND at +60.1 s. The earlier run `20261229-002148-SIM-021` **failed** only on a check for `Set Volume` that the emulator never logs; that unobservable check was removed and both reports are kept |
+| SIM-022 | Motion cooldown and repeated trigger during animation | trigger (3 s), repeated 4095 for 4 s during the animation, then a second trigger after the cooldown; checks no extra action in between, second animation starts and stops, connection up | **pass** in `20261229-002617-SIM-022` and live rerun `20261229-013730-SIM-022`: actions at inject1 +4.8 / +19.8 s, repeated trigger ignored, second trigger at +57 s -> actions at +61.5 / +76.6 s, stopped and connected |
+| SIM-023 | Light script Sleep(100000) and light-to-dark transition | shared ADC 150 (light branch: eyes off, Sleep 100000) for 85 s, then 4095 (dark branch: eyes on); checks eyes off, no eye commands for 76 s, eyes on around +100 s, connection up | **pass** in `20261229-003129-SIM-023` and live rerun `20261229-014001-SIM-023`: D8/D9 Off at +1.8 s after the 150 inject and On at +102.8 s, i.e. after the 100 s sleep. The earlier run `20261229-002851-SIM-023` **failed** only because the new `requires_anywhere` rule had a runner `NameError` (fixed); both reports are kept |
+
+**Live rerun (2026-12-29 01:27-01:46):** the complete runner (`py -B
+simulation\runner.py`, all 8 scenarios) exited 0 and produced the same
+outcomes: SIM-017, SIM-018, SIM-019, SIM-021, SIM-022, SIM-023 passed; SIM-006
+was known-limitation O-07 (`20261229-012751-SIM-006`); SIM-020 was
+known-limitation O-01 (`20261229-013325-SIM-020`). Both compatibility probes
+were then rerun on the same day and reproduced the earlier profiles/variants
+(`20261229-014001-FIRMWARE-profiles`, `20261229-014352-PROJECT-variants`).
 
 A scenario is a YAML file in `scenarios\`:
 
@@ -241,12 +249,13 @@ channel. ARC scales it down for `getADC()`:
   branch runs. In diagnostic copies with marker commands the same happened the
   other way round when the motion script's `Say("Bewegung erkannt")` started
   first, and removing one `Say()` let both branches finish. Whether it happens
-  depends on timing: of 4 SIM-006 harness runs on the unmodified project, 1
-  passed and 3 failed the dark-branch check (D8/D9 never switched on; the two
-  kept `known-limitation` reports are marked O-07). In the 7 kept SIM-018 runs
-  (same 4095 inject) D8/D9 stayed off in 5 and came on in 2. This is tracked as
-  **O-07** in `docs\TESTING-AND-VALIDATION.md`; it is not caused by the harness
-  and has not been checked on physical hardware.
+  depends on timing: of 5 SIM-006 harness runs on the unmodified project, 1
+  passed and 4 failed the dark-branch check (D8/D9 never switched on; three
+  kept `known-limitation` reports are marked O-07, and the earliest failure's
+  report was not kept). In the 8 kept SIM-018 runs (same 4095 inject) D8/D9
+  stayed off in 6 and came on in 2. This is tracked as
+  **O-07** in `docs\TESTING-AND-VALIDATION.md`; it is not caused by the
+  harness and has not been checked on physical hardware.
 
 ## SIM-018: witch voice and extra clips (open observation)
 
@@ -264,9 +273,9 @@ What the SIL run can and cannot show about the witch's voice:
   Esmeralda 61,440 bytes, Nein 18,346, Ja 14,592, Hallo 15,744, Lachen_2
   13,056, Lachen_1 100,608) plus a 1,024-byte lead-in. This is command traffic
   to the emulator; the EZ-B Emulator does not play or record the audio.
-- In all 7 kept runs the motion branch started an animation action, the
+- In all 8 kept runs the motion branch started an animation action, the
   Soundboard voice clips were streamed, and the connection was up at the end.
-  Each of the six clean runs streamed two clips about 15 s apart; which clips
+  Each of the seven clean runs streamed two clips about 15 s apart; which clips
   they were differed per run because the action is random (first clip:
   Esmeralda, Nein, Eine Hexe, Lachen in the first four runs).
 
@@ -282,13 +291,13 @@ runs of that day streamed exactly two clips each and had stopped by +21.2 s.
 The emulator log shows only the audio commands, not what requested them, so the
 cause of the extra clips is not determined. ARC's log for the failed run also
 shows `Speaking watchdog: forced drain after 60000ms (missing OnSpeakingCompleted)`
-at +60 s; the passing run `20261228-225946` had no D8/D9 either, and the three
-additional SIM-018 runs on 2026-12-29 (`20261229-004043`, `-004211`, `-004340`)
-all passed with two clips each while ARC's `Usage.txt` showed the same
-Speaking-watchdog line at +60 s. So that line alone does not explain the extra
-clips either. The anomaly has now appeared in 1 of 7 kept SIM-018 runs
-(0 of 3 additional runs); the "audio playback has stopped afterwards" check
-stays in the scenario. All 7 reports are kept.
+at +60 s; the passing run `20261228-225946` had no D8/D9 either, and the four
+additional SIM-018 runs on 2026-12-29 (`20261229-004043`, `-004211`, `-004340`,
+`-013029`) all passed with two clips each while ARC's `Usage.txt` showed the same
+Speaking-watchdog line at +60 s in the first three. So that line alone does not
+explain the extra clips either. The anomaly has now appeared in 1 of 8 kept
+SIM-018 runs (0 of 4 additional runs); the "audio playback has stopped
+afterwards" check stays in the scenario. All 8 reports are kept.
 
 ## New emulator coverage (2026-12-29)
 

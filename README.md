@@ -175,7 +175,7 @@ the standalone demo.
 - **SIL harness** (`simulation/`): **8 scenarios / 36 checks** — SIM-017,
   SIM-019, SIM-021, SIM-022 and SIM-023 passed; SIM-006 is intermittent and
   reproduces O-07; SIM-018 streams the Soundboard v4 voice clips to the emulator
-  (6 of 7 kept runs passed; 1 unexplained extra-clip run); SIM-020 connects
+  (7 of 8 kept runs passed; 1 unexplained extra-clip run); SIM-020 connects
   ARC's camera to the emulator camera server but still produces no snapshot
   JPEG (O-01). First runs that failed on harness/check bugs are kept and
   documented.
@@ -210,9 +210,9 @@ the standalone demo.
   installed `de-DE` recognizer and microphone were present but ARC logged a
   language mismatch and showed its error box); voice-command handlers were not
   exercised. No Windows setting was changed.
-- **One SIM-018 extra-clip anomaly remains unexplained** (1 of 7 kept runs;
+- **One SIM-018 extra-clip anomaly remains unexplained** (1 of 8 kept runs;
   six extra sound-only Soundboard clips streamed after the trigger ended, not
-  reproduced in 3 later runs; cause undetermined and not claimed as a defect).
+  reproduced in 4 later runs; cause undetermined and not claimed as a defect).
 - The malware classification is **strongly suspected** (static evidence), not an
   independent dynamic/AV verdict.
 

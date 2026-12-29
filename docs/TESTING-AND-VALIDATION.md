@@ -100,9 +100,9 @@ checks), plus compatibility probes that are not pass/fail scenarios:
 
 | Scenario | Result | Evidence |
 |---|---|---|
-| SIM-006 - motion + darkness together | intermittent; **known limitation O-07** | 1 of 4 runs passed; 3 runs never switched D8/D9 on (the light script stalled at `Say()`), while the motion branch and animation ran |
+| SIM-006 - motion + darkness together | intermittent; **known limitation O-07** | 1 of 5 runs passed; 4 runs never switched D8/D9 on (the light script stalled at `Say()`), while the motion branch and animation ran |
 | SIM-017 - Disconnect button -> watchdog | **pass** | no ADC reads for 5.9 s while disconnected; reconnect at 5.87 s; one loop copy each (2.45 / 1.20 reads/s); connected at end |
-| SIM-018 - motion-triggered witch voice | **intermittent: 6 of 7 kept runs passed** | Soundboard v4 voice clips streamed to the emulator in all 7 runs (sizes match embedded files); 1 run failed the audio-stop check with six extra sound-only clips from +27 s to shutdown (cause undetermined, not reproduced in 3 later runs). `Say()` is PC-side and not in the log; emulator plays no sound. D8/D9 stayed off in 5 of 7 (O-07) |
+| SIM-018 - motion-triggered witch voice | **intermittent: 7 of 8 kept runs passed** | Soundboard v4 voice clips streamed to the emulator in all 8 runs (sizes match embedded files); 1 run failed the audio-stop check with six extra sound-only clips from +27 s to shutdown (cause undetermined, not reproduced in 4 later runs). `Say()` is PC-side and not in the log; emulator plays no sound. D8/D9 stayed off in 6 of 8 (O-07) |
 | SIM-019 - 200 ms emulator response delay | **pass** | delay box set/read back 200 ms; connect 1.1 s vs 0.2-0.3 s; motion branch, two animation actions, stop and connection all OK |
 | SIM-020 - emulator camera server on port 24 | **known limitation O-01** | Camera skill opened a TCP connection to the emulator camera server (Video-tab log), motion/animation ran, but **no snapshot JPEG** appeared in the snapshot folder within 30 s |
 | SIM-021 - Demo Modus Start button | **pass** | 4 Audio Play actions at demo +2.1 / +17.1 / +32.1 / +47.2 s; STAND (`D6 = 20`) at +60.1 s; quiet afterwards. First run failed only on a removed `Set Volume` check the emulator never logs |
@@ -112,6 +112,13 @@ checks), plus compatibility probes that are not pass/fail scenarios:
 The first-run failures (SIM-021 and SIM-023) were harness/check errors, not
 project failures: both reports were kept in the private workspace and the
 reruns passed.
+
+**Live full re-run (2026-12-29 01:27-01:46):** the complete runner (all 8
+scenarios) exited 0 with the same outcomes — SIM-017/018/019/021/022/023
+passed; SIM-006 was known-limitation O-07 (`20261229-012751-SIM-006`);
+SIM-020 was known-limitation O-01 (`20261229-013325-SIM-020`). Both probes
+were rerun immediately afterwards and matched the earlier outcomes
+(`20261229-014001-FIRMWARE-profiles`, `20261229-014352-PROJECT-variants`).
 
 ### 5.3 Compatibility probes
 
@@ -167,10 +174,10 @@ voice commands remain untested.
   physical camera and snapshot bytes remain untested.
 - **One unexplained SIM-018 run:** six extra sound-only Soundboard clips streamed
   after the trigger ended with no servo or eye commands, although the fake ADC
-  had been idle since +20 s; it did not recur in 3 later runs and ARC's
-  `Speaking watchdog: forced drain after 60000ms` line also appeared in those
-  passing runs, so that line alone does not explain it. Cause undetermined; all
-  7 reports are kept in the private workspace.
+  had been idle since +20 s; it did not recur in 4 later runs and ARC's
+  `Speaking watchdog: forced drain after 60000ms` line also appeared in the
+  first three of those passing runs, so that line alone does not explain it.
+  Cause undetermined; all 8 reports are kept in the private workspace.
 - **Physical commissioning is still pending:** no servo moved, no ADC was
   measured on hardware, no camera photon was captured, no speaker played.
 

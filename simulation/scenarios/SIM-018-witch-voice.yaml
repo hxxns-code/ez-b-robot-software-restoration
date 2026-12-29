@@ -11,7 +11,7 @@ description: >
   physical speaker sounds like, and the chosen Auto Position action is random.
   The emulator log shows the audio commands only; it does not play or record
   sound, and ARC's Say() calls never appear in it. The "audio playback has
-  stopped afterwards" check is intermittent: it failed in 1 of 4 kept runs
+  stopped afterwards" check is intermittent: it failed in 1 of 8 kept runs
   because extra sound-only clips kept streaming (see README, SIM-018 notes).
 project: ../../daily-use/Hexe - Daily Use.EZB
 adc:
